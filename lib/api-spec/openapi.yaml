@@ -1,0 +1,209 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: classifications
+    description: Image classification operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /save:
+    post:
+      operationId: saveClassification
+      tags: [classifications]
+      summary: Save a classified image
+      description: Stores a classified image with its prediction and confidence score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveClassificationBody"
+      responses:
+        "201":
+          description: Classification saved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaveClassificationResponse"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /classifications:
+    get:
+      operationId: listClassifications
+      tags: [classifications]
+      summary: List recent classifications
+      description: Returns a list of recent image classifications
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of classifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassificationListResponse"
+  /classifications/frequency:
+    get:
+      operationId: listClassificationFrequency
+      tags: [classifications]
+      summary: Frequency of detected objects
+      description: Returns aggregate counts for each predicted label
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Frequency list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassificationFrequencyResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    SaveClassificationBody:
+      type: object
+      properties:
+        image:
+          type: string
+          description: Base64 encoded image string
+        prediction:
+          type: string
+          description: The predicted label
+        confidence:
+          type: number
+          description: Confidence score between 0 and 1
+      required:
+        - image
+        - prediction
+        - confidence
+    SaveClassificationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        id:
+          type: integer
+        message:
+          type: string
+      required:
+        - success
+        - id
+        - message
+    Classification:
+      type: object
+      properties:
+        id:
+          type: integer
+        image:
+          type: string
+          description: Base64 encoded image string
+        prediction:
+          type: string
+        confidence:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - image
+        - prediction
+        - confidence
+        - createdAt
+    ClassificationListResponse:
+      type: object
+      properties:
+        classifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Classification"
+        total:
+          type: integer
+      required:
+        - classifications
+        - total
+    ClassificationFrequencyEntry:
+      type: object
+      properties:
+        prediction:
+          type: string
+        count:
+          type: integer
+        averageConfidence:
+          type: number
+        lastSeen:
+          type: string
+          format: date-time
+      required:
+        - prediction
+        - count
+        - averageConfidence
+        - lastSeen
+    ClassificationFrequencyResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassificationFrequencyEntry"
+        totalDistinct:
+          type: integer
+        totalClassifications:
+          type: integer
+      required:
+        - items
+        - totalDistinct
+        - totalClassifications
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

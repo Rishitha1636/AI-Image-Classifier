@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Wld_HZvkD6oRXTlOwjGIk"
+uri = "file://nexus-vision-source.tar.gz"
+type = "unspecified"
+title = "NEXUS_VISION — Complete Source Code"
+
+[[outputs]]
+id = "OKQf4dRHl5YK4yRdDWchk"
+uri = "file://ai-image-classifier-source.tar.gz"
+type = "unspecified"
+title = "AI Image Classifier — Complete Source Code"

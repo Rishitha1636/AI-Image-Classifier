@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AI Image Classifier"
+version = "1.0.0"
+id = "artifacts/ai-image-classifier"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24383
+
+[services.development]
+run = "pnpm --filter @workspace/ai-image-classifier run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ai-image-classifier", "run", "build" ]
+publicDir = "artifacts/ai-image-classifier/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24383"
+BASE_PATH = "/"
